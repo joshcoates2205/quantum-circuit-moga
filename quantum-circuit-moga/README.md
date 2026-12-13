@@ -1,6 +1,6 @@
 # Quantum circuit synthesis with a multi-objective genetic algorithm
 
-[![tests](https://github.com/<your-username>/quantum-circuit-moga/actions/workflows/tests.yml/badge.svg)](https://github.com/<your-username>/quantum-circuit-moga/actions/workflows/tests.yml)
+[![tests](https://github.com/joshcoates2205/quantum-circuit-moga/actions/workflows/tests.yml/badge.svg)](https://github.com/joshcoates2205/quantum-circuit-moga/actions/workflows/tests.yml)
 
 A custom evolutionary framework that automatically designs quantum circuits. Given a target circuit, it evolves a population of candidate circuits that reproduce the target's output state with **high fidelity** while using **as few gates as possible**, balancing the two with NSGA-II.
 

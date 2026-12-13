@@ -3,6 +3,7 @@
 A custom evolutionary framework that automatically designs quantum circuits. Given a target circuit, it evolves a population of candidate circuits that reproduce the target's output state with **high fidelity** while using **as few gates as possible**, balancing the two with NSGA-II.
 
 Built in Python with Qiskit for my BSc Computer Science dissertation at the University of Exeter (2026): *Multi-Objective Optimisation of a Quantum Circuit using a Genetic Algorithm*.
+**[Read the full dissertation (PDF)](docs/dissertation.pdf)**
 
 ![Target circuit (88 gates) compared with an evolved circuit (17 gates, fidelity 0.878)](figures/target_vs_best.png)
 

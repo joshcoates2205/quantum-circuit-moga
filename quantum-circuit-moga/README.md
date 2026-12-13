@@ -1,9 +1,10 @@
 # Quantum circuit synthesis with a multi-objective genetic algorithm
 
+[![tests](https://github.com/<your-username>/quantum-circuit-moga/actions/workflows/tests.yml/badge.svg)](https://github.com/<your-username>/quantum-circuit-moga/actions/workflows/tests.yml)
+
 A custom evolutionary framework that automatically designs quantum circuits. Given a target circuit, it evolves a population of candidate circuits that reproduce the target's output state with **high fidelity** while using **as few gates as possible**, balancing the two with NSGA-II.
 
 Built in Python with Qiskit for my BSc Computer Science dissertation at the University of Exeter (2026): *Multi-Objective Optimisation of a Quantum Circuit using a Genetic Algorithm*.
-**[Read the full dissertation (PDF)](docs/dissertation.pdf)**
 
 ![Target circuit (88 gates) compared with an evolved circuit (17 gates, fidelity 0.878)](figures/target_vs_best.png)
 
@@ -67,6 +68,24 @@ The script generates a random 4-qubit target circuit, evolves a population again
 
 A full run (population 200, 200 generations) takes a while. For a quick test, lower `pop_size` and `num_generations` at the top of `src/moga.py`.
 
+## Tests
+
+The test suite checks the core building blocks with `pytest`:
+
+- **Genes:** every random or mutated gate is valid (right number of distinct qubits, angles in range); copies are independent.
+- **Circuits:** grid shape, conversion to Qiskit, fidelity of a circuit against its own state is 1, fidelity always in [0, 1], caching, and cache invalidation after mutation.
+- **Operators:** all four crossovers and both mutation operators always produce valid circuits, and structural crossover copies genes instead of sharing them with the parents.
+- **NSGA-II:** dominance, non-dominated sorting (fronts are correct, complete and internally non-dominated) and crowding distance, including a hand-calculated case.
+
+```bash
+pip install pytest
+pytest -v
+```
+
+Tests are seeded, and run automatically on every push with GitHub Actions on Python 3.10 and 3.12.
+
+One test is marked as an expected failure: it documents a known issue in how `moga.py` encodes the size objective (see Known issues).
+
 ### Settings
 
 All settings are at the top of `src/moga.py`:
@@ -91,10 +110,18 @@ src/
   gene.py         A single gate: type, qubits, angle; random creation and mutation
   individual.py   A candidate circuit: gene grid, Qiskit conversion, cached fitness,
                   mutation, smart mutation and the four crossover operators
-  moga.py         The genetic algorithm: NSGA-II sorting, crowding distance, selection,
-                  hybrid local search, the generation loop and plots
+  nsga2.py        NSGA-II building blocks: dominance, non-dominated sorting, crowding distance
+  moga.py         The genetic algorithm: selection, hybrid local search, the generation loop
+                  and plots
+tests/            pytest suite for genes, circuits, operators and NSGA-II
 figures/          Results from an example run (seed 70000)
+.github/          GitHub Actions workflow that runs the tests on every push
 ```
+
+## Known issues
+
+- **Size objective direction.** `moga.py` passes size to NSGA-II as `1 - size/max_size + 1`, where a larger value means a smaller circuit, but `dominates()` minimises the second objective. At equal fidelity this makes the Pareto sort prefer the larger circuit. Size-biased parent selection and gate dropout still push circuits smaller, which is consistent with the compression seen in the results. The fix is to pass `size / max_size` directly; `tests/test_nsga2.py::test_smaller_circuit_wins_at_equal_fidelity` will start passing once it is fixed.
+- **Local search pool.** Successful hybrid local search individuals are added to `hls_population`, which is never reset, so earlier successes rejoin selection every generation.
 
 ## Future work
 
